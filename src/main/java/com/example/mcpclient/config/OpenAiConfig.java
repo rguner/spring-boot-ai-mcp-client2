@@ -6,7 +6,6 @@ import io.netty.handler.timeout.WriteTimeoutHandler;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.mcp.SyncMcpToolCallbackProvider;
-import org.springframework.ai.mcp.customizer.McpSyncClientCustomizer;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.api.OpenAiApi;
@@ -23,7 +22,7 @@ import java.util.concurrent.TimeUnit;
 
 @Configuration
 @Slf4j
-public class AiConfig {
+public class OpenAiConfig {
 
     @Value("${spring.ai.openai.chat.base-url:https://api.openai.com}")
     String baseUrl;
@@ -31,27 +30,27 @@ public class AiConfig {
     @Value("${spring.ai.openai.api-key}")
     String apiKey;
 
-    @Value("${spring.ai.openai.chat.options.model:gpt-4o-mini}") 
+    @Value("${spring.ai.openai.chat.options.model:gpt-4o-mini}")
     String model;
 
-    @Value("${ai.http.connect-timeout-ms:5000}") 
+    @Value("${ai.http.connect-timeout-ms:5000}")
     int connectTimeoutMs;
-    
-    @Value("${ai.http.response-timeout-ms:60000}") 
+
+    @Value("${ai.http.response-timeout-ms:60000}")
     int responseTimeoutMs;
-    
-    @Value("${ai.http.read-timeout-ms:60000}") 
+
+    @Value("${ai.http.read-timeout-ms:60000}")
     int readTimeoutMs;
-    
-    @Value("${ai.http.write-timeout-ms:60000}") 
+
+    @Value("${ai.http.write-timeout-ms:60000}")
     int writeTimeoutMs;
-    
-    @Value("${ai.http.max-in-memory-size:10485760}") 
+
+    @Value("${ai.http.max-in-memory-size:10485760}")
     int maxInMemorySize;
 
     @Bean
     public WebClient.Builder openAiWebClient(
-            ) {
+    ) {
         HttpClient httpClient = HttpClient.create()
                 .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, connectTimeoutMs)
                 .responseTimeout(Duration.ofMillis(responseTimeoutMs))
@@ -95,14 +94,4 @@ public class AiConfig {
                 .defaultToolCallbacks(syncMcpToolCallbackProvider.getToolCallbacks())
                 .build();
     }
-
-    @Bean
-    McpSyncClientCustomizer mcpSyncClientCustomizer() {
-        return (name, mcpClientSpec) -> {
-            mcpClientSpec.toolsChangeConsumer(tools -> {
-                log.info("Detected tools changes.");
-            });
-        };
-    }
-
 }
